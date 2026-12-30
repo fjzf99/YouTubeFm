@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全自动油管封面提示词工坊</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .preview-16-9 { aspect-ratio: 16 / 9; }
+    .toast-enter { animation: slideUp 0.2s ease-out forwards; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 via-rose-600 to-purple-700 flex items-center justify-center shadow-lg">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <polygon points="10,9 15,12 10,15" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">全自动油管封面提示词工坊</h1>
+          <p class="text-[11px] text-slate-400">免打字点选 · 含 AI 末世/丧尸/怪物 &amp; 古装剧集 · 一键复制</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-random-all" type="button"
+          class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-semibold transition shadow-sm flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          随机全自动
+        </button>
+        <nav class="flex items-center gap-1 bg-slate-950/70 p-1 rounded-lg border border-slate-800">
+          <button id="tab-builder" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium bg-amber-500 text-slate-950 transition" data-tab="builder">工作台</button>
+          <button id="tab-presets" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition" data-tab="presets">题材库</button>
+          <button id="tab-saved" class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1" data-tab="saved">
+            收藏 <span id="saved-count" class="px-1.5 rounded-full bg-slate-800 text-[10px] text-amber-300">0</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+
+    <!-- TAB 1: ZERO-TYPING BUILDER -->
+    <section id="view-builder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: One-click button panels (7 cols) -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- Step 1: Genre / Style Pack -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-white">① 点选影片题材（不用打字，自动配齐全部画面词）</h2>
+            <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+              <button type="button" data-cat="all" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-white">全部</button>
+              <button type="button" data-cat="apoc" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white">末世·丧尸·怪物</button>
+              <button type="button" data-cat="costume" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white">古装·爽剧</button>
+              <button type="button" data-cat="other" class="cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white">复古·现偶</button>
+            </div>
+          </div>
+
+          <div id="style-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2: Reference Mode & Output Language -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white">② 点选出图方式与语言</h2>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">出图方式</div>
+            <div id="mode-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">海报文字语言（自动加“禁止混入其他语言”硬约束）</div>
+            <div id="lang-chips" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">画面质感（默认锁定真人实拍，拒绝假人）</div>
+            <div id="realism-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Auto-filled One-Click Detail Swaps -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white">③ 一键切换情绪 / 构图 / 集数</h2>
+            <button id="btn-swap-scene" type="button" class="text-[11px] text-amber-400 hover:text-amber-300 font-medium">
+              换一组场景氛围
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">人物构图</div>
+            <div id="layout-chips" class="grid grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">视觉张力（点选自动加强冲突感）</div>
+            <div id="mood-chips" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-400">画面背景元素（可多选叠加，免打字）</span>
+              <button id="btn-clear-bg" type="button" class="text-[11px] text-slate-500 hover:text-amber-300 transition">清空元素</button>
+            </div>
+            <div id="bg-elem-chips" class="flex flex-wrap gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-slate-400">标题处理（完全可以不填字！）</div>
+            <div id="title-mode-chips" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="manual-title-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 hidden">
+            <input id="title-text" type="text" placeholder="选填：自定义主标题（留空则由AI自动识别）"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500" />
+            <input id="subtitle-text" type="text" placeholder="选填：副标题"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <!-- Episode & Series controls -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="ep-enabled" type="checkbox" checked class="rounded border-slate-600 bg-slate-950 text-amber-500 focus:ring-amber-500" />
+              <span class="text-xs text-slate-200">加集数角标</span>
+            </label>
+
+            <div class="flex items-center gap-1">
+              <button id="btn-ep-dec" type="button" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold">-</button>
+              <span id="ep-display" class="w-10 text-center text-xs font-mono font-bold text-amber-300">01</span>
+              <button id="btn-ep-inc" type="button" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold">+</button>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button type="button" data-ep-pos="top-right" class="ep-pos-btn px-2 py-1 rounded text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40">右上</button>
+              <button type="button" data-ep-pos="bottom-left" class="ep-pos-btn px-2 py-1 rounded text-[11px] bg-slate-950 text-slate-400 border border-slate-800">左下</button>
+              <button type="button" data-ep-pos="top-left" class="ep-pos-btn px-2 py-1 rounded text-[11px] bg-slate-950 text-slate-400 border border-slate-800">左上</button>
+            </div>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none ml-auto">
+              <input id="series-lock" type="checkbox" class="rounded border-slate-600 bg-slate-950 text-amber-500 focus:ring-amber-500" />
+              <span class="text-xs text-slate-300">和上一张风格一致</span>
+            </label>
+          </div>
+
+          <!-- Optional collapsible advanced tweaks -->
+          <details class="pt-1">
+            <summary class="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer select-none">展开高级微调（平时不用管，已自动填好）</summary>
+            <div class="grid grid-cols-1 gap-2.5 mt-3">
+              <input id="adv-characters" type="text" placeholder="角色与造型描述（自动填充）"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500" />
+              <input id="adv-palette" type="text" placeholder="色调与光影（自动填充）"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500" />
+              <input id="adv-atmosphere" type="text" placeholder="背景与氛围粒子（自动填充）"
+                class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500" />
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Right: Live Preview + Copy Box (5 cols, sticky) -->
+      <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+
+        <!-- Live 16:9 Safe Zone Preview -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-200">16:9 油管安全区预览</span>
+            <span id="preview-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">丧尸爆发</span>
+          </div>
+
+          <div class="preview-16-9 w-full rounded-lg overflow-hidden relative border border-slate-700 shadow-inner flex items-center justify-center">
+            <div id="wf-bg" class="absolute inset-0 transition-all duration-300"></div>
+            <div id="wf-chars" class="absolute inset-0 flex items-end justify-between px-4 pointer-events-none opacity-55"></div>
+            <div id="wf-seam" class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-24 pointer-events-none"></div>
+
+            <div id="wf-title-wrap" class="absolute inset-x-4 top-1/2 -translate-y-1/2 text-center pointer-events-none px-2">
+              <div id="wf-title" class="text-base sm:text-lg font-bold tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] truncate"></div>
+              <div id="wf-subtitle" class="text-[10px] sm:text-xs text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] mt-0.5 truncate"></div>
+            </div>
+
+            <div id="wf-ep" class="absolute top-2.5 right-3 text-xl sm:text-2xl font-bold text-white/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-mono pointer-events-none">01</div>
+
+            <div class="absolute bottom-2 right-2 bg-black/85 text-white/90 text-[10px] font-mono px-1.5 py-0.5 rounded border border-rose-500/60 pointer-events-none">
+              1:15:16
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span id="preview-meta">自动避开右下角时长遮挡</span>
+            <span id="preview-lang-tag" class="text-emerald-400">仅泰语</span>
+          </div>
+        </div>
+
+        <!-- Prompt Output -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-200">全自动生成的提示词</span>
+            <div class="flex items-center gap-1 bg-slate-950 p-0.5 rounded-md border border-slate-800">
+              <button type="button" data-fmt="zh" class="fmt-btn px-2 py-1 rounded text-[11px] font-medium bg-slate-800 text-white">中文</button>
+              <button type="button" data-fmt="en" class="fmt-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white">英文</button>
+              <button type="button" data-fmt="json" class="fmt-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white">JSON</button>
+            </div>
+          </div>
+
+          <textarea id="prompt-output" rows="10" readonly
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs leading-relaxed text-slate-100 focus:outline-none focus:border-amber-500 resize-y"></textarea>
+
+          <div class="flex gap-2">
+            <button id="btn-copy" type="button"
+              class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              一键复制直接发给 AI
+            </button>
+            <button id="btn-save" type="button"
+              class="bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-xs py-2.5 px-3.5 rounded-lg border border-slate-700 transition">
+              收藏
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRESET LIBRARY -->
+    <section id="view-presets" class="hidden space-y-4">
+      <div>
+        <h2 class="text-base font-semibold text-white">10 套即点即用题材库</h2>
+        <p class="text-xs text-slate-400 mt-0.5">覆盖 AI 末世、丧尸爆发、巨兽怪物、古装大漠、宫斗爽剧、港片复古科幻，点一下直接套用。</p>
+      </div>
+      <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: SAVED -->
+    <section id="view-saved" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-white">收藏夹</h2>
+          <p class="text-xs text-slate-400 mt-0.5">保存在本机浏览器，连更系列封面随时调出复用。</p>
+        </div>
+        <button id="btn-clear-saved" type="button" class="text-xs text-rose-400 hover:text-rose-300 hidden">清空全部</button>
+      </div>
+      <div id="saved-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="saved-empty" class="bg-slate-900 border border-dashed border-slate-700 rounded-xl p-10 text-center space-y-2">
+        <p class="text-sm text-slate-300 font-medium">暂无收藏</p>
+        <p class="text-xs text-slate-500">在工作台配好后点「收藏」，下次连更直接复制。</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-xs text-white shadow-xl"></div>
+
+  <script>
+    const STYLES = [
+      {
+        id: 'zombie',
+        cat: 'apoc',
+        name: '丧尸爆发',
+        short: '丧尸',
+        grad: 'linear-gradient(125deg, #09090b 0%, #450a0a 48%, #1e293b 100%)',
+        seam: 'via-red-500/25',
+        titleColor: '#fca5a5',
+        defaultLayout: 'hero_center',
+        defaultMood: ['extreme_tension', 'blood_fire'],
+        characters: '前排一名面带血污与惊恐的真人幸存者紧握武器回望，后方阴暗走廊/街头涌出密密麻麻失焦奔跑的丧尸剪影',
+        palettes: [
+          '病态暗绿与血红高对比撞色，冷冽警示闪光灯与车灯强逆光打亮人物轮廓',
+          '漆黑雨夜配刺眼猩红警报灯，强烈明暗反差营造窒息逃生感'
+        ],
+        atmospheres: [
+          '废弃医院走廊/崩坏十字路口，浓烟滚滚、飘散灰烬与飞溅碎玻璃',
+          '燃烧的废车、拉响的红色警报灯、暴雨雨丝与地面血水反光'
+        ],
+        fontStyle: '粗犷撕裂感金属白字带血红破损边缘与强烈暗阴影',
+        fontEn: 'gritty distressed metallic white bold headline with subtle blood-red edge glow and deep drop shadow'
+      },
+      {
+        id: 'monster',
+        cat: 'apoc',
+        name: '巨兽怪物',
+        short: '怪兽',
+        grad: 'linear-gradient(135deg, #020617 0%, #164e63 48%, #7c2d12 100%)',
+        seam: 'via-amber-400/25',
+        titleColor: '#fde68a',
+        defaultLayout: 'action_collage',
+        defaultMood: ['extreme_tension', 'epic_scale'],
+        characters: '近景渺小的人类主角仰头惊骇奔逃，背后乌云与烟雾中浮现庞大狰狞的巨型异兽/怪物局部剪影与发光巨眼',
+        palettes: [
+          '暴风雨青灰暗云配雷电惨白与火光橙黄撞色，极强仰拍压迫感光影',
+          '深海蓝黑配毒绿生物荧光，湿润金属反光与冷峻逆光'
+        ],
+        atmospheres: [
+          '坍塌的摩天大楼与滚滚浓雾，暴雨倾盆、闪电撕裂天际与飞散碎石',
+          '迷雾笼罩的荒凉海岸/废墟大桥，直升机探照灯划破夜空'
+        ],
+        fontStyle: '极具重量感的裂纹钢铁巨字，高对比亮白配暗橙灼烧边缘',
+        fontEn: 'massive cracked steel block lettering in bright white with fiery orange rim glow'
+      },
+      {
+        id: 'ai_apoc',
+        cat: 'apoc',
+        name: 'AI 末世废土',
+        short: '废土',
+        grad: 'linear-gradient(125deg, #1c1917 0%, #9a3412 52%, #451a03 100%)',
+        seam: 'via-orange-400/25',
+        titleColor: '#fdba74',
+        defaultLayout: 'hero_center',
+        defaultMood: ['epic_scale', 'desolate'],
+        characters: '身穿破旧战术护甲与防尘面具的末世幸存者背影或半身特写，面部沾满沙尘，眼神坚定望向废墟',
+        palettes: [
+          '核爆后浓烈琥珀橙与灰褐沙暴色调，低角度炙热斜逆光与强烈大气透视',
+          '冷灰辐射阴天配锈蚀铁红色，压抑、荒凉、极度真实的末日纪实光影'
+        ],
+        atmospheres: [
+          '黄沙掩埋的断裂高架桥与干涸城市遗骸，漫天沙尘暴与飘浮火星余烬',
+          '破碎卫星残骸坠落天际，远处升起巨大烟柱与破旧避难所铁丝网'
+        ],
+        fontStyle: '硬朗斑驳锈蚀工业金属字体，醒目亮橙与冷白高光',
+        fontEn: 'weathered industrial rusted-metal bold typography with bright orange-white highlights'
+      },
+      {
+        id: 'cyber_ai',
+        cat: 'apoc',
+        name: 'AI 机械叛变',
+        short: 'AI叛变',
+        grad: 'linear-gradient(135deg, #020617 0%, #1e1b4b 50%, #991b1b 100%)',
+        seam: 'via-cyan-400/25',
+        titleColor: '#67e8f9',
+        defaultLayout: 'split_dual',
+        defaultMood: ['extreme_tension'],
+        characters: '一侧为惊恐警惕的人类主角特写，另一侧为冷酷的失控AI人形机器人/巨型机甲特写，红眼微光极具压迫感',
+        palettes: [
+          '赛博冷青蓝与警示猩红极致撞色，湿润霓虹反射与硬朗金属高光',
+          '漆黑机械空间配锐利激光红与冷银蓝光，科幻惊悚片高级调色'
+        ],
+        atmospheres: [
+          '失控的未来城市高楼与故障全息投影，暴雨雨丝、火花飞溅与浓雾',
+          '冰冷实验室与破碎玻璃监控墙，红色系统警告光束扫过烟尘'
+        ],
+        fontStyle: '锋利棱角科技金属字，亮青白配微弱红蓝故障重影',
+        fontEn: 'sharp futuristic metallic sans-serif lettering in bright cyan-white with subtle red glitch edge'
+      },
+      {
+        id: 'desert',
+        cat: 'costume',
+        name: '大漠异域',
+        short: '大漠',
+        grad: 'linear-gradient(125deg, #450a0a 0%, #92400e 42%, #1e3a5f 100%)',
+        seam: 'via-amber-300/25',
+        titleColor: '#fde68a',
+        defaultLayout: 'split_dual',
+        defaultMood: ['epic_scale'],
+        characters: '女主红青刺绣大漠公主装戴金冠眼神凌厉，男主藏蓝毛领披风配金纹肩甲',
+        palettes: [
+          '落日琥珀金与绛红暖调撞宝石蓝服饰，强烈侧逆光勾勒发丝轮廓',
+          '苍茫夕阳熔金与深褐沙色，浓郁西域电影胶片暖调'
+        ],
+        atmospheres: [
+          '大漠古城遗迹与连绵沙丘虚化，叠加流动风沙、金色尘埃与丁达尔光束',
+          '红绸纱幔随大漠狂风翻卷，远山残阳与漫天细沙光晕'
+        ],
+        fontStyle: '华丽复古金属雕花金字，立体象牙白高光配温暖暗影',
+        fontEn: 'ornate metallic gold serif title with warm glowing cream highlights'
+      },
+      {
+        id: 'palace',
+        cat: 'costume',
+        name: '宫斗爽剧',
+        short: '宫斗',
+        grad: 'linear-gradient(125deg, #4c0519 0%, #991b1b 48%, #78350f 100%)',
+        seam: 'via-yellow-200/30',
+        titleColor: '#fef08a',
+        defaultLayout: 'split_dual',
+        defaultMood: ['extreme_tension'],
+        characters: '女主华丽正红刺绣宫装与凤冠，男主玄色或赤红金纹朝服，眼神锋利对峙',
+        palettes: [
+          '高饱和正红与流金色调，强烈华丽逆光，贵气抓人',
+          '宫廷烛火暖金与深绯红碰撞，戏剧化明暗层次'
+        ],
+        atmospheres: [
+          '金碧辉煌的虚化宫殿与红灯笼，叠加飘落金粉、星点与轻微火星',
+          '深宫高墙大雪与红梅点缀，氛围浓烈压迫'
+        ],
+        fontStyle: '大气厚重的立体烫金毛笔书法体，边缘锐利发光',
+        fontEn: 'grand embossed gold calligraphy brush title with sharp luminous edges'
+      },
+      {
+        id: 'cold_angst',
+        cat: 'costume',
+        name: '清冷虐恋',
+        short: '虐恋',
+        grad: 'linear-gradient(125deg, #0f172a 0%, #1e3a4c 52%, #334155 100%)',
+        seam: 'via-cyan-100/25',
+        titleColor: '#e2e8f0',
+        defaultLayout: 'split_dual',
+        defaultMood: ['desolate'],
+        characters: '女主浅蓝或素白古装神情哀婉，男主银灰或玄衣面容冷峻，隔着风雪相望',
+        palettes: [
+          '低饱和冷青灰、雾蓝与月光白色调，克制柔焦的电影冷光',
+          '清冷暮冬蓝黑配一点微弱暖灯火光，宿命感拉满'
+        ],
+        atmospheres: [
+          '朦胧风雪夜色与孤寂楼阁剪影，叠加细腻飘雪与寒雾',
+          '烟雨湖畔与泛白晨雾，景深柔和唯美'
+        ],
+        fontStyle: '细锐清冷的银白书法字，克制利落带淡青外发光',
+        fontEn: 'slender poetic silver-white calligraphy title with soft cool cyan outer glow'
+      },
+      {
+        id: 'suspense',
+        cat: 'costume',
+        name: '暗黑权谋',
+        short: '权谋',
+        grad: 'linear-gradient(135deg, #020617 0%, #1e293b 55%, #450a0a 100%)',
+        seam: 'via-red-500/20',
+        titleColor: '#f8fafc',
+        defaultLayout: 'split_dual',
+        defaultMood: ['extreme_tension'],
+        characters: '主角目光冷冽锐利，衣物带雨水或风尘痕迹，呈现剑拔弩张的暗流博弈',
+        palettes: [
+          '深邃暗黑蓝灰配冷白与暗红撞色，硬朗伦勃朗半边脸打光',
+          '墨黑与暗金色对撞，神秘沉郁极具张力'
+        ],
+        atmospheres: [
+          '暗夜雨巷与火光烟雾，叠加飘落雨丝与灰烬粒子',
+          '残破大殿与闪电阴影，浓厚压迫感'
+        ],
+        fontStyle: '锐利冷白带暗红阴影的粗犷书法/衬线大字',
+        fontEn: 'sharp high-contrast white serif title with deep crimson shadow'
+      },
+      {
+        id: 'retro_hk',
+        cat: 'other',
+        name: '港片复古科幻',
+        short: '港片科幻',
+        grad: 'linear-gradient(125deg, #064e3b 0%, #1e1b4b 50%, #7f1d1d 100%)',
+        seam: 'via-emerald-400/30',
+        titleColor: '#6ee7b7',
+        defaultLayout: 'action_collage',
+        defaultMood: ['extreme_tension'],
+        characters: '男主黑皮衣露指手套武打架势，女主凌空飞踢，居中放置神秘发光宝石/核心道具',
+        palettes: [
+          '翠绿宝石光撞暮色绯红紫霞，80年代经典港片复古高对比胶片色',
+          '暖金怀旧钨丝灯光撞神秘青绿能量光束'
+        ],
+        atmospheres: [
+          '古典神庙废墟、风暴云层与远处飞碟光束，叠加真实宝石折射绿光',
+          '霓虹街景与烟雾爆破火星，浓厚千禧/八十年代动作片味道'
+        ],
+        fontStyle: '立体金属翡翠绿镶金边复古海报字体，醒目抢眼',
+        fontEn: 'retro 1980s metallic emerald-green and gold embossed theatrical poster font'
+      },
+      {
+        id: 'urban_romance',
+        cat: 'other',
+        name: '都市甜宠',
+        short: '甜宠',
+        grad: 'linear-gradient(135deg, #3b0764 0%, #9d174d 50%, #f59e0b 100%)',
+        seam: 'via-pink-200/30',
+        titleColor: '#fef3c7',
+        defaultLayout: 'hero_center',
+        defaultMood: [],
+        characters: '现代时尚男女主角近景对视或轻笑，发丝带温暖金色轮廓光',
+        palettes: [
+          '温柔暖粉、香槟金与柔和奶油光，明亮通透逆光质感',
+          '暮蓝晚霞配暖橙城市光晕，甜蜜浪漫氛围'
+        ],
+        atmospheres: [
+          '虚化的城市傍晚灯光与浪漫霓虹散景（bokeh），叠加柔和光斑',
+          '海边落日余晖与微风发丝，电影感浅景深'
+        ],
+        fontStyle: '轻盈现代的亮白带暖粉光晕标题字',
+        fontEn: 'clean modern luminous white title with soft warm rose glow'
+      }
+    ];
+
+    const MODES = [
+      { id: 'fresh_generate', label: '纯文新生成', zh: '直接生成一张全新的 16:9 油管高点击率影视封面图：', en: 'Generate a brand-new, high-CTR 16:9 cinematic YouTube thumbnail photograph:' },
+      { id: 'edit_replace_text', label: '官方海报换字', zh: '基于我上传的官方海报/剧照，**完全保留人物原本的面部五官、表情与服装**，仅替换标题并强化光影氛围：', en: 'Edit the uploaded official poster, preserving the exact actors’ faces, expressions, and costumes; replace only the title text and enhance lighting/color grading:' },
+      { id: 'dual_composite', label: '双人剧照拼图', zh: '将我上传的两张主角剧照**保留真实脸部特征与服装**，合成为一张左右大特写、中间羽化融合的 16:9 油管封面：', en: 'Combine the two uploaded character photos, preserving exact faces and costumes, into a seamless 16:9 YouTube thumbnail with feathered center blending:' },
+      { id: 'style_ref', label: '抄图1排版风格', zh: '参考第 1 张图的排版构图、色调与字体设计，将第 2 张图的人物与造型自然套入画面，生成 16:9 油管封面：', en: 'Match the layout, color grading, and typography of image 1 while seamlessly placing the subjects from image 2 into the 16:9 YouTube thumbnail:' }
+    ];
+
+    const LANGS = [
+      { id: 'th', label: '纯泰语', zh: '画面所有文字**只能是泰语（Thai script）**，严禁出现任何中文、英文或日文', en: 'ALL text must be strictly in Thai script ONLY (zero Chinese, English, or Japanese)' },
+      { id: 'zh', label: '纯中文', zh: '画面所有文字**只能是中文**，严禁出现任何英文、泰文或日文', en: 'ALL text must be strictly in Chinese characters ONLY (zero English, Thai, or Japanese)' },
+      { id: 'en', label: '纯英文', zh: '画面所有文字**只能是英文**，严禁出现任何中文、泰文或日文', en: 'ALL text must be strictly in English ONLY (zero Chinese, Thai, or Japanese)' },
+      { id: 'ja', label: '纯日文', zh: '画面所有文字**只能是日文**，严禁出现任何泰文或英文', en: 'ALL text must be strictly in Japanese ONLY' },
+      { id: 'none', label: '无文字', zh: '画面中**不要出现任何文字、水印或数字**，纯净留白给后期排版', en: 'NO text, NO logos, NO numbers, NO watermarks—clean text-free frame' }
+    ];
+
+    const REALISMS = [
+      { id: 'live_35mm', label: '真人实拍', zh: '极致真人实拍电影质感，35mm胶片颗粒、真实皮肤毛孔与衣料纹理，严禁假人感/手绘/漫画风', en: 'ultra-photorealistic live-action 35mm cinema photography, natural skin pores and fabric texture (NOT illustration, NOT painted, NOT digital art)' },
+      { id: 'imax_vfx', label: '大片特效', zh: '好莱坞 IMAX 真人特效大片质感，超写实光影烟雾、物理级爆破与怪兽/机械细节', en: 'Hollywood IMAX live-action blockbuster still, hyper-realistic volumetric smoke, VFX lighting, authentic creature/mecha textures' },
+      { id: 'hd_drama', label: '精修剧照', zh: '高清影视剧精修剧照质感，电影级打光、细腻服化道刺绣与浅景深虚化', en: 'high-budget cinematic drama still photography, refined lighting, intricate textures, shallow depth of field' },
+      { id: 'retro_hk', label: '80年代港片', zh: '1980年代香港电影胶片实拍质感，微暖胶片颗粒、复古镜头光晕与戏剧化布光', en: 'authentic 1980s Hong Kong 35mm cinema film look, subtle grain, practical lens flares, dramatic lighting' }
+    ];
+
+    const LAYOUTS = [
+      { id: 'split_dual', label: '左右双人特写', zh: '左右双人半身大特写（占画面 75%），中间用光晕/烟雾自然羽化融合', en: 'split close-up with two characters filling 75% of the frame, smoothly blended in the center' },
+      { id: 'hero_center', label: '主角居中压迫', zh: '核心主角居中偏近景，背景大面积制造压迫感/纵深感，一眼抓住眼球', en: 'dramatic centered hero close-up against a massive high-depth background' },
+      { id: 'action_collage', label: '多元素动作拼贴', zh: '多角色/巨兽/关键道具动态拼贴构图，视觉中心突出、层次分明不杂乱', en: 'dynamic multi-subject action collage with a strong central focal point' }
+    ];
+
+    const MOODS = [
+      { id: 'extreme_tension', label: '极强压迫感', zh: '情绪极度紧绷、危机一触即发', en: 'extreme tension, imminent danger' },
+      { id: 'epic_scale', label: '宏大末日史诗感', zh: '远近对比强烈、史诗级宏大纵深', en: 'massive epic scale and cinematic depth' },
+      { id: 'blood_fire', label: '火光爆破/血雾', zh: '加入适度火光火花、浓烟或暗红血雾冲击视觉', en: 'explosive embers, thick smoke, and crimson haze' },
+      { id: 'desolate', label: '绝望孤独氛围', zh: '冷寂荒凉、充满孤立无援的电影故事感', en: 'bleak, desolate, deeply emotional isolation' },
+      { id: 'high_ctr', label: '油管高点击率锐化', zh: '面部情绪放大、明暗对比拉满，确保手机端小图依然极具点击欲', en: 'ultra-readable mobile YouTube thumbnail contrast, expressive faces, punchy lighting' }
+    ];
+
+    const BG_ELEMENTS = [
+      { id: 'desert_city', label: '🏜️ 沙漠古城', zh: '远景风化沙漠古城墙与连绵沙丘', en: 'weathered ancient desert fortress walls and sweeping sand dunes' },
+      { id: 'cavalry', label: '🐎 战马骑兵', zh: '远处奔腾的战马与骑兵剪影', en: 'silhouetted cavalry and galloping warhorses in the distance' },
+      { id: 'banners', label: '⚔️ 刀剑旗帜', zh: '迎风猎猎的战旗与兵刃冷光', en: 'battle banners whipping in the wind with gleaming swords' },
+      { id: 'palace_lantern', label: '🏮 宫殿红灯笼', zh: '虚化的金顶宫殿与红灯笼走廊', en: 'blurred golden palace roofs and glowing red lanterns' },
+      { id: 'snow_night', label: '❄️ 漫天风雪', zh: '纷飞大雪、冷雾与枯枝夜色', en: 'heavy falling snow, cold mist, and dark winter night sky' },
+      { id: 'ruined_city', label: '🏙️ 崩塌高楼', zh: '倒塌断裂的现代摩天大楼与城市废墟', en: 'collapsing skyscrapers and devastated urban ruins' },
+      { id: 'zombie_horde', label: '🧟 丧尸潮', zh: '后方密密麻麻奔涌的失焦丧尸群', en: 'dense blurred horde of charging zombies in the background' },
+      { id: 'giant_beast', label: '🦖 巨兽剪影', zh: '乌云浓雾中庞大的怪兽/巨兽局部剪影', en: 'colossal shadowy monster silhouette towering through storm clouds' },
+      { id: 'fire_blast', label: '🔥 熊熊烈火', zh: '熊熊燃烧的火焰、浓烟与飞溅火星', en: 'roaring flames, billowing black smoke, and flying embers' },
+      { id: 'storm_rain', label: '⚡ 暴雨闪电', zh: '倾盆暴雨与撕裂乌云的闪电', en: 'pouring torrential rain and jagged lightning bolts across dark clouds' },
+      { id: 'alarm_fog', label: '🚨 血雾警示灯', zh: '刺眼红色警报闪光与弥漫血雾', en: 'piercing red emergency warning lights cutting through crimson haze' },
+      { id: 'ufo_beam', label: '🛸 飞碟光束', zh: '盘旋的复古飞碟与穿透云层的神秘光束', en: 'hovering retro flying saucer with a glowing beam piercing the clouds' },
+      { id: 'god_rays', label: '✨ 丁达尔光束', zh: '穿透烟尘云层的神圣丁达尔光线', en: 'dramatic golden volumetric god rays breaking through haze' },
+      { id: 'fog_forest', label: '🌫️ 迷雾荒林', zh: '阴森浓雾笼罩的枯树荒野', en: 'eerie fog-shrouded dead forest and desolate wilderness' }
+    ];
+
+    const DEFAULT_BG_BY_STYLE = {
+      zombie: ['ruined_city', 'zombie_horde', 'alarm_fog', 'fire_blast'],
+      monster: ['ruined_city', 'giant_beast', 'storm_rain', 'fire_blast'],
+      ai_apoc: ['ruined_city', 'fire_blast', 'god_rays'],
+      cyber_ai: ['ruined_city', 'storm_rain', 'alarm_fog'],
+      desert: ['desert_city', 'banners', 'god_rays'],
+      palace: ['palace_lantern', 'god_rays'],
+      cold_angst: ['snow_night', 'fog_forest'],
+      suspense: ['storm_rain', 'fire_blast', 'fog_forest'],
+      retro_hk: ['ufo_beam', 'storm_rain', 'fire_blast'],
+      urban_romance: ['god_rays']
+    };
+
+    const TITLE_MODES = [
+      { id: 'auto_ai', label: '完全免填（AI自动配/留原图）' },
+      { id: 'auto_keep_src', label: '自动提取原图剧名并翻译' },
+      { id: 'manual', label: '我自己输标题' }
+    ];
+
+    const STORAGE_KEY = 'yt_auto_cover_prompts_v2';
+    let state = {
+      cat: 'all',
+      styleId: 'zombie',
+      variantIdx: 0,
+      mode: 'fresh_generate',
+      lang: 'th',
+      realism: 'live_35mm',
+      layout: 'hero_center',
+      moods: ['extreme_tension', 'blood_fire', 'high_ctr'],
+      bgElements: ['ruined_city', 'zombie_horde', 'alarm_fog', 'fire_blast'],
+      titleMode: 'auto_ai',
+      titleText: '',
+      subtitleText: '',
+      epEnabled: true,
+      epNum: '01',
+      epPos: 'top-right',
+      seriesLock: false,
+      fmt: 'zh'
+    };
+    let savedItems = [];
+
+    function getStyle(id) {
+      return STYLES.find(s => s.id === id) || STYLES[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-enter');
+      void el.offsetWidth;
+      el.classList.add('toast-enter');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制，直接粘贴发给 AI！')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已复制，直接粘贴发给 AI！'); }
+      catch (e) { showToast('复制失败，请手动全选复制'); }
+      document.body.removeChild(ta);
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        savedItems = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedItems)) savedItems = [];
+      } catch (e) { savedItems = []; }
+      renderSaved();
+    }
+
+    function persistSaved() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems)); } catch (e) {}
+    }
+
+    function selectStyle(id) {
+      const st = getStyle(id);
+      state.styleId = st.id;
+      state.variantIdx = 0;
+      state.layout = st.defaultLayout;
+      state.moods = [...st.defaultMood, 'high_ctr'];
+      state.bgElements = [...(DEFAULT_BG_BY_STYLE[st.id] || [])];
+      if (st.cat === 'apoc') state.realism = 'imax_vfx';
+      else if (st.id === 'retro_hk') state.realism = 'retro_hk';
+      else state.realism = 'live_35mm';
+      syncAdvancedInputs();
+      renderAllControls();
+      updateOutput();
+    }
+
+    function syncAdvancedInputs() {
+      const st = getStyle(state.styleId);
+      const vi = state.variantIdx % st.palettes.length;
+      document.getElementById('adv-characters').value = st.characters;
+      document.getElementById('adv-palette').value = st.palettes[vi];
+      document.getElementById('adv-atmosphere').value = st.atmospheres[vi % st.atmospheres.length];
+    }
+
+    function renderAllControls() {
+      // Category filter buttons
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        const act = b.dataset.cat === state.cat;
+        b.className = act
+          ? 'cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-500 text-slate-950'
+          : 'cat-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-white';
+      });
+
+      // Style grid
+      const filtered = state.cat === 'all' ? STYLES : STYLES.filter(s => s.cat === state.cat);
+      const sGrid = document.getElementById('style-grid');
+      sGrid.innerHTML = filtered.map(s => {
+        const act = s.id === state.styleId;
+        return `
+          <button type="button" data-sid="${s.id}"
+            class="style-btn p-2 rounded-lg border text-left transition flex flex-col gap-1.5 ${
+              act ? 'border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/50' : 'border-slate-800 bg-slate-950/80 hover:border-slate-600'
+            }">
+            <div class="w-full h-7 rounded border border-white/15" style="background:${s.grad}"></div>
+            <span class="text-xs font-medium truncate ${act ? 'text-amber-300' : 'text-slate-200'}">${s.name}</span>
+          </button>
+        `;
+      }).join('');
+      sGrid.querySelectorAll('.style-btn').forEach(b => b.addEventListener('click', () => selectStyle(b.dataset.sid)));
+
+      // Mode chips
+      const mWrap = document.getElementById('mode-chips');
+      mWrap.innerHTML = MODES.map(m => {
+        const act = m.id === state.mode;
+        return `<button type="button" data-mid="${m.id}" class="py-2 px-2 rounded-lg border text-xs font-medium transition ${
+          act ? 'border-amber-400 bg-amber-500/15 text-amber-200' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+        }">${m.label}</button>`;
+      }).join('');
+      mWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.mode = b.dataset.mid;
+        renderAllControls(); updateOutput();
+      }));
+
+      // Language chips
+      const lWrap = document.getElementById('lang-chips');
+      lWrap.innerHTML = LANGS.map(l => {
+        const act = l.id === state.lang;
+        return `<button type="button" data-lid="${l.id}" class="py-1.5 px-2 rounded-lg border text-xs font-medium transition ${
+          act ? 'border-emerald-400 bg-emerald-500/15 text-emerald-200' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+        }">${l.label}</button>`;
+      }).join('');
+      lWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.lang = b.dataset.lid;
+        renderAllControls(); updateOutput();
+      }));
+
+      // Realism chips
+      const rWrap = document.getElementById('realism-chips');
+      rWrap.innerHTML = REALISMS.map(r => {
+        const act = r.id === state.realism;
+        return `<button type="button" data-rid="${r.id}" class="py-1.5 px-2 rounded-lg border text-xs font-medium transition ${
+          act ? 'border-sky-400 bg-sky-500/15 text-sky-200' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+        }">${r.label}</button>`;
+      }).join('');
+      rWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.realism = b.dataset.rid;
+        renderAllControls(); updateOutput();
+      }));
+
+      // Layout chips
+      const layWrap = document.getElementById('layout-chips');
+      layWrap.innerHTML = LAYOUTS.map(ly => {
+        const act = ly.id === state.layout;
+        return `<button type="button" data-lyid="${ly.id}" class="py-2 px-2 rounded-lg border text-xs font-medium transition ${
+          act ? 'border-amber-400 bg-amber-500/15 text-amber-200' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+        }">${ly.label}</button>`;
+      }).join('');
+      layWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.layout = b.dataset.lyid;
+        renderAllControls(); updateOutput();
+      }));
+
+      // Mood chips (multi-select)
+      const mdWrap = document.getElementById('mood-chips');
+      mdWrap.innerHTML = MOODS.map(md => {
+        const act = state.moods.includes(md.id);
+        return `<button type="button" data-mdid="${md.id}" class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition ${
+          act ? 'border-rose-400 bg-rose-500/20 text-rose-200' : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600'
+        }">${act ? '✓ ' : '+ '}${md.label}</button>`;
+      }).join('');
+      mdWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.mdid;
+        if (state.moods.includes(id)) state.moods = state.moods.filter(x => x !== id);
+        else state.moods.push(id);
+        renderAllControls(); updateOutput();
+      }));
+
+      // Background element multi-select chips
+      const bgWrap = document.getElementById('bg-elem-chips');
+      bgWrap.innerHTML = BG_ELEMENTS.map(be => {
+        const act = state.bgElements.includes(be.id);
+        return `<button type="button" data-beid="${be.id}" class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition ${
+          act ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200' : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600'
+        }">${be.label}</button>`;
+      }).join('');
+      bgWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.beid;
+        if (state.bgElements.includes(id)) state.bgElements = state.bgElements.filter(x => x !== id);
+        else state.bgElements.push(id);
+        renderAllControls(); updateOutput();
+      }));
+
+      // Title mode chips
+      const tmWrap = document.getElementById('title-mode-chips');
+      tmWrap.innerHTML = TITLE_MODES.map(tm => {
+        const act = tm.id === state.titleMode;
+        return `<button type="button" data-tmid="${tm.id}" class="py-1.5 px-2.5 rounded-lg border text-[11px] font-medium transition ${
+          act ? 'border-amber-400 bg-amber-500/15 text-amber-200' : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600'
+        }">${tm.label}</button>`;
+      }).join('');
+      tmWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.titleMode = b.dataset.tmid;
+        document.getElementById('manual-title-row').classList.toggle('hidden', state.titleMode !== 'manual');
+        renderAllControls(); updateOutput();
+      }));
+
+      // Episode position buttons
+      document.querySelectorAll('.ep-pos-btn').forEach(b => {
+        const act = b.dataset.epPos === state.epPos;
+        b.className = act
+          ? 'ep-pos-btn px-2 py-1 rounded text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40'
+          : 'ep-pos-btn px-2 py-1 rounded text-[11px] bg-slate-950 text-slate-400 border border-slate-800';
+      });
+
+      document.getElementById('ep-display').textContent = state.epNum;
+    }
+
+    function updatePreview() {
+      const st = getStyle(state.styleId);
+      const lObj = LANGS.find(l => l.id === state.lang);
+      document.getElementById('preview-badge').textContent = st.name;
+      document.getElementById('preview-lang-tag').textContent = lObj.label;
+      document.getElementById('preview-meta').textContent = state.bgElements.length ? '已选背景元素: ' + state.bgElements.length + '项（右下角留空）' : '自动避开右下角时长遮挡';
+      document.getElementById('wf-bg').style.background = st.grad;
+
+      const seam = document.getElementById('wf-seam');
+      seam.className = `absolute inset-y-0 left-1/2 -translate-x-1/2 w-24 bg-gradient-to-r from-transparent ${st.seam} to-transparent pointer-events-none ${state.layout === 'split_dual' ? '' : 'hidden'}`;
+
+      const chars = document.getElementById('wf-chars');
+      if (state.layout === 'split_dual') {
+        chars.innerHTML = `
+          <div class="w-[34%] h-[82%] rounded-t-[999px] bg-black/55 border-t border-white/15 flex items-start justify-center pt-5 text-[10px] text-white/75">左主角</div>
+          <div class="w-[34%] h-[85%] rounded-t-[999px] bg-black/55 border-t border-white/15 flex items-start justify-center pt-5 text-[10px] text-white/75">右主角/敌</div>
+        `;
+      } else if (state.layout === 'hero_center') {
+        chars.innerHTML = `<div class="mx-auto w-[46%] h-[88%] rounded-t-[999px] bg-black/60 border-t border-white/20 flex items-start justify-center pt-5 text-[10px] text-white/80">核心主体居中</div>`;
+      } else {
+        chars.innerHTML = `
+          <div class="w-[26%] h-[68%] rounded-t-full bg-black/50 flex items-center justify-center text-[9px] text-white/70">威胁/巨兽</div>
+          <div class="w-[32%] h-[88%] rounded-t-full bg-black/65 border-t border-white/20 flex items-start justify-center pt-4 text-[10px] text-white/85">核心主角</div>
+          <div class="w-[26%] h-[74%] rounded-t-full bg-black/50 flex items-center justify-center text-[9px] text-white/70">动作/道具</div>
+        `;
+      }
+
+      const tEl = document.getElementById('wf-title');
+      const sEl = document.getElementById('wf-subtitle');
+      if (state.lang === 'none') {
+        tEl.textContent = '（纯净画面 · 无文字）';
+        tEl.style.color = 'rgba(255,255,255,0.5)';
+        sEl.textContent = '';
+      } else if (state.titleMode === 'auto_ai') {
+        tEl.textContent = `[AI自动拟${lObj.label}标题]`;
+        tEl.style.color = st.titleColor;
+        sEl.textContent = '免打字自动匹配爆款字效';
+      } else if (state.titleMode === 'auto_keep_src') {
+        tEl.textContent = `[原图剧名 → ${lObj.label}]`;
+        tEl.style.color = st.titleColor;
+        sEl.textContent = '自动擦除原文字并替换';
+      } else {
+        tEl.textContent = state.titleText || `[${lObj.label}主标题]`;
+        tEl.style.color = st.titleColor;
+        sEl.textContent = state.subtitleText;
+      }
+
+      const epEl = document.getElementById('wf-ep');
+      if (!state.epEnabled) {
+        epEl.classList.add('hidden');
+      } else {
+        epEl.classList.remove('hidden');
+        epEl.textContent = state.epNum;
+        epEl.className = 'absolute text-xl sm:text-2xl font-bold text-white/95 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-mono pointer-events-none ';
+        if (state.epPos === 'top-right') epEl.className += 'top-2.5 right-3';
+        else if (state.epPos === 'bottom-left') epEl.className += 'bottom-2.5 left-3';
+        else epEl.className += 'top-2.5 left-3';
+      }
+    }
+
+    function buildPrompt() {
+      const st = getStyle(state.styleId);
+      const m = MODES.find(x => x.id === state.mode);
+      const l = LANGS.find(x => x.id === state.lang);
+      const r = REALISMS.find(x => x.id === state.realism);
+      const ly = LAYOUTS.find(x => x.id === state.layout);
+      const moods = MOODS.filter(x => state.moods.includes(x.id));
+      const bgElems = BG_ELEMENTS.filter(x => state.bgElements.includes(x.id));
+      const chars = document.getElementById('adv-characters').value.trim();
+      const palette = document.getElementById('adv-palette').value.trim();
+      const atmo = document.getElementById('adv-atmosphere').value.trim();
+      const epPosZh = state.epPos === 'top-right' ? '右上角' : state.epPos === 'bottom-left' ? '左下角' : '左上角';
+      const epPosEn = state.epPos === 'top-right' ? 'top-right corner' : state.epPos === 'bottom-left' ? 'bottom-left corner' : 'top-left corner';
+
+      let titleLineZh = '';
+      let titleLineEn = '';
+      if (state.lang === 'none') {
+        titleLineZh = l.zh + '。';
+        titleLineEn = l.en + '.';
+      } else if (state.titleMode === 'auto_ai') {
+        titleLineZh = `${l.zh}。请AI根据「${st.name}」主题，**自动设计一句简短有力、符合油管高点击率的${l.label}标题**放在画面正中视觉焦点处，字体用${st.fontStyle}。`;
+        titleLineEn = `${l.en}. Automatically invent a short, punchy, high-CTR ${state.lang.toUpperCase()} headline matching the "${st.name}" theme in ${st.fontEn}, centered cleanly.`;
+      } else if (state.titleMode === 'auto_keep_src') {
+        titleLineZh = `${l.zh}。请自动识别并抹除参考原图里的旧语言文字，准确替换为对应的官方${l.label}标题，字体用${st.fontStyle}。`;
+        titleLineEn = `${l.en}. Detect and cleanly remove any original-language title text from the source image, replacing it with the equivalent ${state.lang.toUpperCase()} title in ${st.fontEn}.`;
+      } else {
+        const t = state.titleText.trim() || `（按题材自动生成${l.label}标题）`;
+        titleLineZh = `${l.zh}。主标题为「${t}」` + (state.subtitleText.trim() ? `，副标题「${state.subtitleText.trim()}」` : '') + `，字体用${st.fontStyle}。`;
+        titleLineEn = `${l.en}. Render main title "${t}"` + (state.subtitleText.trim() ? ` with subtitle "${state.subtitleText.trim()}"` : '') + ` in ${st.fontEn}.`;
+      }
+
+      if (state.fmt === 'json') {
+        return JSON.stringify({
+          aspect_ratio: '16:9',
+          platform: 'YouTube Thumbnail',
+          genre_preset: st.name,
+          mode: state.mode,
+          realism: state.realism,
+          layout: state.layout,
+          characters: chars,
+          palette,
+          atmosphere: atmo,
+          background_elements: bgElems.map(x => x.label.replace(/^\S+\s/, '')),
+          moods: moods.map(x => x.label),
+          text_language_only: state.lang,
+          title_mode: state.titleMode,
+          title: state.titleMode === 'manual' ? (state.titleText || null) : 'AUTO',
+          episode_badge: state.epEnabled ? { number: state.epNum, position: state.epPos } : null,
+          safe_zone: 'Keep bottom-right corner completely clear for YouTube duration overlay',
+          series_lock: state.seriesLock
+        }, null, 2);
+      }
+
+      if (state.fmt === 'en') {
+        return [
+          m.en,
+          `Aspect ratio: 16:9 YouTube thumbnail. Genre style: ${st.name}.`,
+          `Realism & texture: ${r.en}.`,
+          `Composition: ${ly.en}.`,
+          `Subjects: ${chars}.`,
+          `Color & lighting: ${palette}.`,
+          `Background & atmosphere: ${atmo}.`,
+          bgElems.length ? `Required background elements: ${bgElems.map(x => x.en).join('; ')}.` : '',
+          moods.length ? `Mood & impact: ${moods.map(x => x.en).join(', ')}.` : '',
+          `Text rule: ${titleLineEn}`,
+          state.epEnabled ? `Episode badge: Clean bold borderless number "${state.epNum}" in the ${epPosEn} with drop shadow.` : 'No episode number badge.',
+          'Safe zone: Keep the bottom-right corner empty for YouTube’s video duration stamp.',
+          state.seriesLock ? 'Keep the exact same framing, typography, and visual identity as the previous episode.' : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      return [
+        m.zh,
+        `• 比例与题材：16:9 油管高点击率封面｜【${st.name}】风。`,
+        `• 构图方式：${ly.zh}。`,
+        `• 主体画面：${chars}。`,
+        `• 色调光影：${palette}。`,
+        `• 背景氛围：${atmo}。`,
+        bgElems.length ? `• 必含背景元素：${bgElems.map(x => x.zh).join('，')}。` : '',
+        moods.length ? `• 视觉情绪：${moods.map(x => x.zh).join('；')}。` : '',
+        `• 画风质感：${r.zh}。`,
+        `• 文字规则：${titleLineZh}`,
+        state.epEnabled
+          ? `• 集数角标：在【${epPosZh}】加干净无框大号数字「${state.epNum}」（带微弱暗影），**右下角绝对留空**避开油管时长遮挡。`
+          : '• 集数角标：不加集数，**右下角绝对留空**避开油管时长遮挡。',
+        state.seriesLock ? '• 系列锁定：排版、字体与光影调性与上一张封面保持完全一致。' : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function updateOutput() {
+      updatePreview();
+      document.getElementById('prompt-output').value = buildPrompt();
+    }
+
+    function renderPresetLibrary() {
+      const grid = document.getElementById('preset-grid');
+      grid.innerHTML = STYLES.map(s => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+          <div class="h-24 relative flex items-center justify-center px-4" style="background:${s.grad}">
+            <span class="text-lg font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" style="color:${s.titleColor}">${s.name}</span>
+            <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/50 text-white/80">${s.cat === 'apoc' ? '末世/怪物' : s.cat === 'costume' ? '古装/爽剧' : '复古/现偶'}</span>
+            <span class="absolute top-2 right-2 text-xs font-mono font-bold text-white/90">01</span>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col gap-2">
+            <p class="text-[11px] text-slate-400 leading-relaxed flex-1">${s.characters}</p>
+            <button type="button" data-use-preset="${s.id}"
+              class="w-full py-2 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-xs font-medium text-white transition">
+              一键套用到工作台
+            </button>
+          </div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-use-preset]').forEach(b => b.addEventListener('click', () => {
+        state.cat = 'all';
+        selectStyle(b.dataset.usePreset);
+        switchTab('builder');
+        showToast('已套用「' + getStyle(b.dataset.usePreset).name + '」');
+      }));
+    }
+
+    function renderSaved() {
+      const list = document.getElementById('saved-list');
+      const empty = document.getElementById('saved-empty');
+      const count = document.getElementById('saved-count');
+      const clearBtn = document.getElementById('btn-clear-saved');
+      count.textContent = savedItems.length;
+      if (!savedItems.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+      list.innerHTML = savedItems.map((it, i) => {
+        const sObj = getStyle(it.styleId);
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5 flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-3 h-3 rounded-full shrink-0" style="background:${sObj.grad}"></span>
+                <span class="text-sm font-semibold text-white truncate">${sObj.name} · ${it.langLabel}</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">${it.epNum ? '第' + it.epNum + '集' : '单张'}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 line-clamp-3 whitespace-pre-line flex-1">${it.prompt}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-copy-s="${i}" class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold">复制</button>
+              <button type="button" data-del-s="${i}" class="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-rose-950 text-rose-400 text-xs border border-slate-800">删除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('[data-copy-s]').forEach(b => b.addEventListener('click', () => copyText(savedItems[b.dataset.copyS].prompt)));
+      list.querySelectorAll('[data-del-s]').forEach(b => b.addEventListener('click', () => {
+        savedItems.splice(Number(b.dataset.delS), 1);
+        persistSaved(); renderSaved(); showToast('已删除');
+      }));
+    }
+
+    function switchTab(t) {
+      ['builder', 'presets', 'saved'].forEach(k => {
+        document.getElementById('view-' + k).classList.toggle('hidden', k !== t);
+        document.getElementById('tab-' + k).className = k === t
+          ? 'tab-btn px-3 py-1.5 rounded-md text-xs font-medium bg-amber-500 text-slate-950 transition flex items-center gap-1'
+          : 'tab-btn px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1';
+      });
+    }
+
+    // Bind static events
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+      state.cat = b.dataset.cat;
+      renderAllControls();
+    }));
+    document.querySelectorAll('.ep-pos-btn').forEach(b => b.addEventListener('click', () => {
+      state.epPos = b.dataset.epPos;
+      renderAllControls(); updateOutput();
+    }));
+    document.querySelectorAll('.fmt-btn').forEach(b => b.addEventListener('click', () => {
+      state.fmt = b.dataset.fmt;
+      document.querySelectorAll('.fmt-btn').forEach(x => {
+        x.className = x === b
+          ? 'fmt-btn px-2 py-1 rounded text-[11px] font-medium bg-slate-800 text-white'
+          : 'fmt-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white';
+      });
+      updateOutput();
+    }));
+
+    document.getElementById('btn-ep-dec').addEventListener('click', () => {
+      const n = Math.max(1, parseInt(state.epNum, 10) - 1);
+      state.epNum = n < 10 ? '0' + n : String(n);
+      renderAllControls(); updateOutput();
+    });
+    document.getElementById('btn-ep-inc').addEventListener('click', () => {
+      const n = Math.min(999, parseInt(state.epNum, 10) + 1);
+      state.epNum = n < 10 ? '0' + n : String(n);
+      renderAllControls(); updateOutput();
+    });
+    document.getElementById('ep-enabled').addEventListener('change', e => {
+      state.epEnabled = e.target.checked; updateOutput();
+    });
+    document.getElementById('series-lock').addEventListener('change', e => {
+      state.seriesLock = e.target.checked; updateOutput();
+    });
+    document.getElementById('title-text').addEventListener('input', e => {
+      state.titleText = e.target.value; updateOutput();
+    });
+    document.getElementById('subtitle-text').addEventListener('input', e => {
+      state.subtitleText = e.target.value; updateOutput();
+    });
+    ['adv-characters', 'adv-palette', 'adv-atmosphere'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateOutput);
+    });
+    document.getElementById('btn-clear-bg').addEventListener('click', () => {
+      state.bgElements = [];
+      renderAllControls(); updateOutput();
+      showToast('已清空自定义背景元素');
+    });
+    document.getElementById('btn-swap-scene').addEventListener('click', () => {
+      state.variantIdx++;
+      syncAdvancedInputs(); updateOutput();
+      showToast('已切换一组新光影与场景氛围');
+    });
+    document.getElementById('btn-random-all').addEventListener('click', () => {
+      const pool = state.cat === 'all' ? STYLES : STYLES.filter(s => s.cat === state.cat);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.styleId = pick.id;
+      state.variantIdx = Math.floor(Math.random() * 2);
+      state.layout = LAYOUTS[Math.floor(Math.random() * LAYOUTS.length)].id;
+      state.moods = [...pick.defaultMood, 'high_ctr'];
+      state.bgElements = [...(DEFAULT_BG_BY_STYLE[pick.id] || [])];
+      state.realism = pick.cat === 'apoc' ? 'imax_vfx' : pick.id === 'retro_hk' ? 'retro_hk' : 'live_35mm';
+      syncAdvancedInputs(); renderAllControls(); updateOutput();
+      showToast('已随机生成「' + pick.name + '」封面提示词');
+    });
+    document.getElementById('btn-copy').addEventListener('click', () => copyText(document.getElementById('prompt-output').value));
+    document.getElementById('btn-save').addEventListener('click', () => {
+      savedItems.unshift({
+        styleId: state.styleId,
+        langLabel: LANGS.find(x => x.id === state.lang).label,
+        epNum: state.epEnabled ? state.epNum : '',
+        prompt: buildPrompt()
+      });
+      persistSaved(); renderSaved(); showToast('已收藏到收藏夹');
+    });
+    document.getElementById('btn-clear-saved').addEventListener('click', () => {
+      savedItems = []; persistSaved(); renderSaved(); showToast('已清空收藏夹');
+    });
+
+    // Init
+    syncAdvancedInputs();
+    renderAllControls();
+    renderPresetLibrary();
+    loadSaved();
+    updateOutput();
+  </script>
+</body>
+</html>
